@@ -37,20 +37,22 @@ fn setup(mut commands:Commands,mut meshes: ResMut<Assets<Mesh>>,mut materials: R
     let sphere_mesh=meshes.add(
         Sphere::default().mesh().ico(5).unwrap()
     );
-    let spawn_range_limiter=7.0;
+    let mut start_point=-5.0;
     for _ in 0..1000 {
-        let size =rng.random_range(0.001..0.5);
+        let size =0.1;
+
         commands.spawn((
         Mesh3d(sphere_mesh.clone()),
         MeshMaterial3d(material_noise.clone()),
-        Transform::from_xyz(rng.random_range(-spawn_range_limiter..spawn_range_limiter), rng.random_range(-spawn_range_limiter..spawn_range_limiter), rng.random_range(-spawn_range_limiter..spawn_range_limiter)).with_rotation(Quat::from_rotation_x(-PI/4.)).with_scale(Vec3::new(size,size,size)),
+        Transform::from_xyz(start_point, 0.0, rng.random_range(-2.0..2.0)).with_rotation(Quat::from_rotation_x(-PI/4.)).with_scale(Vec3::new(size,size,size)),
         Particle::new(size/1000.0)
         ));
+        start_point+=0.01;
     }
 
     commands.spawn((
         Camera3d::default(),
-        Transform::from_xyz(0.0, 7., 14.0).looking_at(Vec3::new(0f32, 1f32, 0f32), Vec3::Y),
+        Transform::from_xyz(0.0, 14., 0.0).looking_at(Vec3::new(0f32, 1f32, 0f32), Vec3::Y),
     ));
 
 }
