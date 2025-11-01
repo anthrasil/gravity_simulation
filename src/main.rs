@@ -37,8 +37,8 @@ fn setup(mut commands:Commands,mut meshes: ResMut<Assets<Mesh>>,mut materials: R
     let sphere_mesh=meshes.add(
         Sphere::default().mesh().ico(5).unwrap()
     );
-    let spawn_range_limiter=5.0;
-    for _ in 0..100 {
+    let spawn_range_limiter=7.0;
+    for _ in 0..1000 {
         let size =rng.random_range(0.001..0.5);
         commands.spawn((
         Mesh3d(sphere_mesh.clone()),
@@ -70,13 +70,14 @@ fn update_physik(mut query: Query<(&mut Particle, &mut Transform), With<Particle
             let square_dist = dist.length_squared().max(0.5);
             let distance=dist.abs().length();
             let force_dir = dist.normalize();
-            let force = particle_a_mass * particle_b_mass / square_dist;
+            let scaling_value=0.1;
+            let force = ((particle_a_mass * particle_b_mass) / square_dist)*scaling_value;
             particle_a.velocity += -force_dir * (force / particle_a_mass) ;
             particle_b.velocity -= -force_dir * (force / particle_b_mass) ;
             let radius_a = transform_a.scale.x * 0.5;
             let radius_b = transform_b.scale.x * 0.5;
             let collision_dist = radius_a + radius_b;
-            let tolerence_layer_size=0.05;
+            let tolerence_layer_size=0.01;
             //println!("distance:{}, collision_distance:{}, dist:{}",distance,collision_dist,dist);
             if distance <= collision_dist+tolerence_layer_size {
                 let relative_velocity = particle_a.velocity - particle_b.velocity;
